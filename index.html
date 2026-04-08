@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Waste Management | FoodRescue</title>
+  <link rel="stylesheet" href="../public/css/style.css">
+  <!-- Include FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .hero-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3rem;
+      padding: 5rem 1rem;
+      text-align: left;
+    }
+    .hero-content {
+      flex: 1;
+    }
+    .hero-image {
+      flex: 1;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      border: 1px solid var(--glass-border);
+    }
+    .hero-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.3s;
+    }
+    .hero-image:hover img {
+      transform: scale(1.05);
+    }
+
+    .dashboards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin: 4rem 0;
+    }
+    .dashboard-panel {
+      text-align: center;
+      padding: 3rem 2rem;
+      border-radius: 20px;
+      background: var(--surface-color);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--glass-border);
+      transition: all 0.3s ease;
+      backdrop-filter: blur(16px);
+      position: relative;
+      overflow: hidden;
+    }
+    .dashboard-panel:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+    .dashboard-panel i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #34d399, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">FoodRescue</div>
+    <nav>
+      <ul style="align-items: center;">
+        <li><a href="#about"><i class="fas fa-info-circle"></i> About</a></li>
+        <li><a href="#contact"><i class="fas fa-envelope"></i> Contact</a></li>
+        <li style="margin-left: 2rem;"><a href="login.html" class="btn btn-outline">Login</a></li>
+        <li><a href="register.html" class="btn btn-primary">Sign Up</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="hero-section">
+      <div class="hero-content">
+        <h1 style="font-size: 4rem; line-height: 1.1; margin-bottom: 1.5rem; background: linear-gradient(to right, #34d399, #3b82f6); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Bridge the Gap between Excess and Need</h1>
+        <p style="font-size: 1.25rem; color: var(--text-muted); margin-bottom: 2rem;">Join our platform to seamlessly donate surplus food from restaurants to NGOs and reduce food waste efficiently. Together, we can make a difference in our community.</p>
+        <div>
+          <a href="register.html" class="btn btn-primary" style="font-size: 1.2rem; padding: 1rem 2.5rem; border-radius: 50px;">Get Started Now</a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="../public/hero.png" alt="Fresh surplus food prepared for donation">
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 2rem;" id="about">
+      <h2 style="font-size: 2.5rem;">Access Your Dashboard</h2>
+      <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">Select your designated portal below to securely log in and manage your platform activities.</p>
+    </div>
+
+    <!-- Dashboards Easy Redirection -->
+    <div class="dashboards-grid">
+      <div class="dashboard-panel">
+        <i class="fas fa-utensils"></i>
+        <h3>Restaurant Portal</h3>
+        <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;">Manage your fresh surplus food donations, update quantities, and track statuses.</p>
+        <a href="dashboard-restaurant.html" class="btn btn-primary" style="width: 100%; display: block;">Enter as Restaurant</a>
+      </div>
+
+      <div class="dashboard-panel">
+        <i class="fas fa-hands-helping"></i>
+        <h3>NGO Portal</h3>
+        <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;">View available fresh food from local restaurants and seamlessly request donations.</p>
+        <a href="dashboard-ngo.html" class="btn btn-primary" style="width: 100%; display: block;">Enter as NGO</a>
+      </div>
+
+      <div class="dashboard-panel">
+        <i class="fas fa-user-shield"></i>
+        <h3>Admin Portal</h3>
+        <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;">Monitor system activities, view all platform donations, and manage registered users.</p>
+        <a href="dashboard-admin.html" class="btn btn-outline" style="width: 100%; display: block;">System Admin</a>
+      </div>
+    </div>
+
+    <!-- Community Banner -->
+    <div style="margin: 6rem 0; border-radius: 20px; overflow: hidden; position: relative; border: 1px solid var(--glass-border);">
+      <img src="../public/community.png" alt="Community Support" style="width: 100%; height: 350px; object-fit: cover; opacity: 0.4;">
+      <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.8));">
+        <i class="fas fa-heart" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+        <h2 style="font-size: 3rem; color: #fff; text-align: center; margin: 0;">Empowering Our Communities</h2>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Simple Footer for Contact -->
+  <footer id="contact" style="padding: 3rem; text-align: center; border-top: 1px solid var(--glass-border); background: rgba(0,0,0,0.3);">
+    <div class="logo" style="margin-bottom: 1rem;">FoodRescue</div>
+    <p style="color: var(--text-muted); margin-bottom: 1rem;">Connecting Excess with Need.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; font-size: 1.5rem; color: var(--text-muted);">
+      <a href="#"><i class="fab fa-twitter"></i></a>
+      <a href="#"><i class="fab fa-facebook"></i></a>
+      <a href="#"><i class="fas fa-envelope"></i></a>
+    </div>
+    <p style="color: rgba(255,255,255,0.2); font-size: 0.8rem; margin-top: 2rem;">&copy; 2026 Food Waste Management System</p>
+  </footer>
+</body>
+</html>

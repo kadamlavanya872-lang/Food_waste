@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | FoodRescue</title>
+  <link rel="stylesheet" href="../public/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">FoodRescue</div>
+    <nav>
+      <ul>
+        <li><a href="register.html">Sign Up</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="auth-form glass-card">
+      <h2 style="text-align: center; margin-bottom: 2rem;">Welcome Back</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" required>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="role" required>
+            <option value="">Select Role</option>
+            <option value="restaurant">Restaurant</option>
+            <option value="ngo">NGO</option>
+            <option value="admin">System Admin</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="../public/js/main.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+        role: document.getElementById('role').value
+      };
+      
+      try {
+        const data = await apiFetch('../api/auth.php?action=login', {
+          method: 'POST',
+          body: JSON.stringify(body)
+        });
+        localStorage.setItem('user', JSON.stringify(data.user));
+        showToast('Login successful!');
+        setTimeout(() => window.location.href = `dashboard-${data.user.role}.html`, 1000);
+      } catch (error) {
+        // handled in apiFetch
+      }
+    });
+  </script>
+</body>
+</html>

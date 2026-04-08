@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | FoodRescue</title>
+  <link rel="stylesheet" href="../public/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">FoodRescue Admin</div>
+    <nav><ul></ul></nav>
+  </header>
+
+  <main class="container">
+    <div class="glass-card" style="margin-bottom: 2rem;">
+      <h3>Platform Users</h3>
+      <div style="overflow-x: auto;">
+        <table id="usersTable">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Contact</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <h3>All Platform Donations</h3>
+      <div style="overflow-x: auto;">
+        <table id="donationsTable">
+          <thead>
+            <tr>
+              <th>Food Name</th>
+              <th>Restaurant</th>
+              <th>Status</th>
+              <th>Expires</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="../public/js/main.js"></script>
+  <script>
+    const user = checkAuth('admin');
+
+    const fetchUsers = async () => {
+      try {
+        const users = await apiFetch('../api/admin.php?action=all-users');
+        const tbody = document.querySelector('#usersTable tbody');
+        tbody.innerHTML = '';
+        users.forEach(u => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${u.name}</td>
+              <td>${u.email}</td>
+              <td style="text-transform: capitalize;">${u.role}</td>
+              <td>${u.contactNumber}</td>
+              <td>
+                ${u.role !== 'admin' ? `<button onclick="deleteUser('${u._id}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Delete</button>` : 'System Admin'}
+              </td>
+            </tr>
+          `;
+        });
+      } catch (error) {}
+    };
+
+    const fetchDonations = async () => {
+      try {
+        const donations = await apiFetch('../api/admin.php?action=all-donations');
+        const tbody = document.querySelector('#donationsTable tbody');
+        tbody.innerHTML = '';
+        donations.forEach(d => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${d.foodName}</td>
+              <td>${d.createdBy.name}</td>
+              <td><span class="badge ${d.status.toLowerCase()}">${d.status}</span></td>
+              <td>${new Date(d.expiryTime).toLocaleString()}</td>
+              <td><button onclick="deleteAdminDonation('${d._id}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Delete</button></td>
+            </tr>
+          `;
+        });
+      } catch (error) {}
+    };
+
+    const deleteUser = async (id) => {
+      if(!confirm('Delete this user?')) return;
+      try {
+        await apiFetch(`../api/admin.php?action=delete-user&id=${id}`, { method: 'DELETE' });
+        showToast('User deleted');
+        fetchUsers();
+      } catch (error) {}
+    };
+
+    const deleteAdminDonation = async (id) => {
+      if(!confirm('Delete this inappropriate donation entry?')) return;
+      try {
+        await apiFetch(`../api/admin.php?action=delete-donation&id=${id}`, { method: 'DELETE' });
+        showToast('Donation entry deleted');
+        fetchDonations();
+      } catch (error) {}
+    };
+
+    if(user) {
+      fetchUsers();
+      fetchDonations();
+    }
+  </script>
+</body>
+</html>

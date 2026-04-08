@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NGO Portal | FoodRescue</title>
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media(max-width: 900px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+    .ngo-card {
+      background: var(--surface-color);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    .food-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 1rem;
+      transition: all 0.3s;
+      border-left: 4px solid var(--primary);
+    }
+    .food-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateX(5px);
+    }
+    .request-card {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 1rem;
+      border-radius: 10px;
+      border-left: 3px solid var(--secondary);
+      margin-bottom: 1rem;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem 2rem;
+      margin-top: 0.8rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><i class="fas fa-leaf" style="color: var(--primary); margin-right: 0.5rem;"></i>FoodRescue</div>
+    <nav><ul id="navMenu"></ul></nav>
+  </header>
+
+  <main class="container">
+    <div class="dashboard-header">
+      <div>
+        <h1 style="margin: 0; font-size: 2.2rem;">NGO Portal</h1>
+        <p style="color: var(--text-muted);">Discover available local surplus food and securely claim it for your shelter.</p>
+      </div>
+    </div>
+
+    <div class="layout-grid">
+      <!-- Available Feed -->
+      <div class="ngo-card">
+        <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+          <span><i class="fas fa-satellite-dish" style="color: var(--primary);"></i> Community Radar</span>
+          <span class="badge completed" style="font-size: 0.8rem;" id="availableCount">0 Available</span>
+        </h3>
+        <div id="availableList">
+          <!-- Fetched from API -->
+        </div>
+      </div>
+
+      <!-- My Active Requests -->
+      <div class="ngo-card" style="position: sticky; top: 100px;">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-clipboard-list" style="color: var(--secondary);"></i> My Claims</h3>
+        <div id="requestsList">
+          <!-- Fetched from API -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../public/js/main.js"></script>
+  <script>
+    const user = checkAuth('ngo');
+
+    const fetchAvailable = async () => {
+      try {
+        const donations = await apiFetch('../api/donations.php?action=available');
+        const list = document.getElementById('availableList');
+        document.getElementById('availableCount').innerText = `${donations.length} Feed Active`;
+        list.innerHTML = '';
+        
+        if(donations.length === 0) {
+          list.innerHTML = `
+            <div style="text-align: center; padding: 4rem 2rem;">
+              <i class="far fa-frown-open" style="font-size: 4rem; color: var(--text-muted); margin-bottom: 1rem; opacity: 0.5;"></i>
+              <p style="color: var(--text-muted); font-size: 1.1rem;">It's quiet right now.<br>No new foods have been posted in your area.</p>
+            </div>`;
+        }
+        
+        donations.forEach(d => {
+          list.innerHTML += `
+            <div class="food-card">
+              <div style="flex: 1;">
+                <h4 style="font-size: 1.25rem; margin-bottom: 0.3rem;"><i class="fas fa-box" style="opacity:0.5; margin-right: 0.5rem; font-size: 1rem;"></i>${d.foodName}</h4>
+                <div class="detail-grid">
+                  <div><i class="fas fa-store"></i> <strong>From:</strong> ${d.createdBy.name}</div>
+                  <div><i class="fas fa-weight-hanging"></i> <strong>Qty:</strong> ${d.quantity}</div>
+                  <div><i class="fas fa-map-marker-alt"></i> <strong>Loc:</strong> ${d.location}</div>
+                  <div><i class="fas fa-hourglass-end"></i> <strong>Expiration:</strong> <span style="color: #f59e0b;">${new Date(d.expiryTime).toLocaleString()}</span></div>
+                </div>
+              </div>
+              <div style="margin-left: 2rem;">
+                <button onclick="requestFood('${d._id}')" class="btn btn-primary" style="padding: 1rem 1.5rem; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(16,185,129,0.4);">Claim Now <i class="fas fa-arrow-right"></i></button>
+              </div>
+            </div>
+          `;
+        });
+      } catch (error) {}
+    };
+
+    const fetchRequests = async () => {
+      try {
+        const requests = await apiFetch('../api/requests.php?action=my-requests');
+        const list = document.getElementById('requestsList');
+        list.innerHTML = '';
+        if(requests.length === 0) {
+          list.innerHTML = '<p style="color: var(--text-muted); text-align: center; margin-top: 2rem;"><i class="fas fa-info-circle"></i> You have no active claims.</p>';
+        }
+        
+        requests.forEach(r => {
+          const statusClass = r.donationId.status.toLowerCase();
+          list.innerHTML += `
+            <div class="request-card">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                <strong style="font-size: 1.1rem;">${r.donationId.foodName}</strong>
+                <span class="badge ${r.donationId.status.toLowerCase()}">${r.donationId.status}</span>
+              </div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">
+                <i class="far fa-calendar-check"></i> Requested on ${new Date(r.requestDate).toLocaleDateString()}
+              </div>
+            </div>
+          `;
+        });
+      } catch (error) {}
+    };
+
+    const requestFood = async (id) => {
+      if(!confirm('Are you sure you want to claim this and commit to picking it up?')) return;
+      try {
+        await apiFetch(`../api/requests.php?action=request&id=${id}`, { method: 'POST' });
+        showToast('Claim secured successfully!', 'success');
+        fetchAvailable();
+        fetchRequests();
+      } catch (error) {}
+    };
+
+    if(user) {
+      fetchAvailable();
+      fetchRequests();
+    }
+  </script>
+</body>
+</html>
